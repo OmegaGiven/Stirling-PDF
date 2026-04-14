@@ -3,6 +3,7 @@ import { Button } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import licenseService from "@app/services/licenseService";
 import { alert } from "@app/components/toast";
+import { useAppConfig } from "@app/contexts/AppConfigContext";
 
 interface ManageBillingButtonProps {
   returnUrl?: string;
@@ -10,7 +11,12 @@ interface ManageBillingButtonProps {
 
 export const ManageBillingButton: React.FC<ManageBillingButtonProps> = ({ returnUrl = window.location.href }) => {
   const { t } = useTranslation();
+  const { config } = useAppConfig();
   const [loading, setLoading] = useState(false);
+
+  if (config?.homelabEdition) {
+    return null;
+  }
 
   const handleClick = async () => {
     try {

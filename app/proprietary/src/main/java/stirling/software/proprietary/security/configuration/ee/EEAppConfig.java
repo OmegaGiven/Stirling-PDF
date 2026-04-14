@@ -32,6 +32,9 @@ public class EEAppConfig {
     @Bean(name = "runningProOrHigher")
     @Primary
     public boolean runningProOrHigher() {
+        if (applicationProperties.getSystem().isHomelabEdition()) {
+            return true;
+        }
         License license = licenseKeyChecker.getPremiumLicenseEnabledResult();
         return license == License.SERVER || license == License.ENTERPRISE;
     }
@@ -40,6 +43,9 @@ public class EEAppConfig {
     @Bean(name = "license")
     @Primary
     public String licenseType() {
+        if (applicationProperties.getSystem().isHomelabEdition()) {
+            return License.ENTERPRISE.name();
+        }
         return licenseKeyChecker.getPremiumLicenseEnabledResult().name();
     }
 
@@ -47,6 +53,9 @@ public class EEAppConfig {
     @Bean(name = "runningEE")
     @Primary
     public boolean runningEnterprise() {
+        if (applicationProperties.getSystem().isHomelabEdition()) {
+            return true;
+        }
         return licenseKeyChecker.getPremiumLicenseEnabledResult() == License.ENTERPRISE;
     }
 

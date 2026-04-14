@@ -22,7 +22,7 @@ const AdminAuditSection: React.FC = () => {
   const { loginEnabled } = useLoginRequired();
   const { config } = useAppConfig();
   const licenseType = config?.license ?? "NORMAL";
-  const hasEnterpriseLicense = licenseType === "ENTERPRISE";
+  const hasEnterpriseLicense = config?.homelabEdition || licenseType === "ENTERPRISE";
   const showDemoData = !loginEnabled || !hasEnterpriseLicense;
   const [systemStatus, setSystemStatus] = useState<AuditStatus | null>(null);
   const [loading, setLoading] = useState(true);
@@ -81,6 +81,13 @@ const AdminAuditSection: React.FC = () => {
 
   if (error) {
     if (error === "enterprise-license-required") {
+      if (config?.homelabEdition) {
+        return (
+          <Alert color="red" title={t("audit.error.title", "Error loading audit system")}>
+            {t("audit.homelabUnavailable", "Audit data is unavailable even though homelab edition enables this feature.")}
+          </Alert>
+        );
+      }
       return (
         <Alert color="blue" title={t("audit.enterpriseRequired", "Enterprise License Required")}>
           {t(

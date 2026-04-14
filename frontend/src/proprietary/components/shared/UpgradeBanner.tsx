@@ -13,6 +13,7 @@ import {
   UPGRADE_BANNER_ALERT_EVENT,
 } from "@core/constants/events";
 import { useServerExperience } from "@app/hooks/useServerExperience";
+import { useAppConfig } from "@app/contexts/AppConfigContext";
 import { isOnboardingCompleted } from "@core/components/onboarding/orchestrator/onboardingStorage";
 
 const FRIENDLY_LAST_SEEN_KEY = "upgradeBannerFriendlyLastShownAt";
@@ -21,6 +22,7 @@ const UpgradeBanner: React.FC = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
+  const { config } = useAppConfig();
 
   // Check if we're on an auth route (evaluated after hooks, used in render)
   const onAuthRoute = isAuthRoute(location.pathname);
@@ -145,7 +147,9 @@ const UpgradeBanner: React.FC = () => {
       return;
     }
 
-    const detail = shouldEvaluateUrgent
+    const detail = config?.homelabEdition
+      ? { active: false }
+      : shouldEvaluateUrgent
       ? {
           active: true,
           audience: effectiveIsAdmin ? "admin" : "user",
@@ -155,7 +159,7 @@ const UpgradeBanner: React.FC = () => {
       : { active: false };
 
     window.dispatchEvent(new CustomEvent(UPGRADE_BANNER_ALERT_EVENT, { detail }));
-  }, [shouldEvaluateUrgent, effectiveIsAdmin, effectiveTotalUsers, scenario, freeTierLimit]);
+  }, [config?.homelabEdition, shouldEvaluateUrgent, effectiveIsAdmin, effectiveTotalUsers, scenario, freeTierLimit]);
 
   useEffect(() => {
     return () => {
@@ -261,7 +265,7 @@ const UpgradeBanner: React.FC = () => {
   // Don't show on auth routes or if neither banner type should show
   // Also suppress entirely for no-login servers (treat them as regular users only)
   // and, per request, never surface upgrade messaging there when WAU > 5.
-  if (onAuthRoute || suppressForNoLogin || (!friendlyVisible && !shouldEvaluateUrgent)) {
+  if (config?.homelabEdition || onAuthRoute || suppressForNoLogin || (!friendlyVisible && !shouldEvaluateUrgent)) {
     return null;
   }
 

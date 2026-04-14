@@ -50,7 +50,8 @@ export default function InviteMembersModal({ opened, onClose, onSuccess }: Invit
     premiumEnabled: boolean;
     totalUsers: number;
   } | null>(null);
-  const hasNoSlots = licenseInfo ? licenseInfo.availableSlots <= 0 : false;
+  const isHomelabEdition = !!config?.homelabEdition;
+  const hasNoSlots = isHomelabEdition ? false : licenseInfo ? licenseInfo.availableSlots <= 0 : false;
 
   // Form state for direct invite
   const [inviteForm, setInviteForm] = useState({
@@ -333,10 +334,15 @@ export default function InviteMembersModal({ opened, onClose, onSuccess }: Invit
             </Text>
             {inviteMode === "email" && (
               <Text size="sm" c="dimmed" ta="center" px="md">
-                {t(
-                  "workspace.people.inviteMembers.subtitle",
-                  "Type or paste in emails below, separated by commas. Your workspace will be billed by members.",
-                )}
+                {isHomelabEdition
+                  ? t(
+                      "workspace.people.inviteMembers.subtitleHomelab",
+                      "Type or paste in emails below, separated by commas. Homelab edition supports unlimited users.",
+                    )
+                  : t(
+                      "workspace.people.inviteMembers.subtitle",
+                      "Type or paste in emails below, separated by commas. Your workspace will be billed by members.",
+                    )}
               </Text>
             )}
           </Stack>
@@ -346,14 +352,26 @@ export default function InviteMembersModal({ opened, onClose, onSuccess }: Invit
             <Paper
               withBorder
               p="sm"
-              bg={licenseInfo.availableSlots === 0 ? "var(--mantine-color-red-light)" : "var(--mantine-color-blue-light)"}
+              bg={
+                isHomelabEdition
+                  ? "var(--mantine-color-green-light)"
+                  : licenseInfo.availableSlots === 0
+                    ? "var(--mantine-color-red-light)"
+                    : "var(--mantine-color-blue-light)"
+              }
             >
               <Stack gap="xs">
                 <Group justify="space-between" align="center" wrap="nowrap">
                   <Group gap="xs" wrap="nowrap">
-                    <LocalIcon icon={licenseInfo.availableSlots > 0 ? "info" : "warning"} width="1rem" height="1rem" />
+                    <LocalIcon
+                      icon={isHomelabEdition || licenseInfo.availableSlots > 0 ? "info" : "warning"}
+                      width="1rem"
+                      height="1rem"
+                    />
                     <Text size="sm" fw={500}>
-                      {licenseInfo.availableSlots > 0
+                      {isHomelabEdition
+                        ? t("workspace.people.license.homelabUnlimited", "Unlimited users available in homelab edition")
+                        : licenseInfo.availableSlots > 0
                         ? t("workspace.people.license.slotsAvailable", {
                             count: licenseInfo.availableSlots,
                             defaultValue: `${licenseInfo.availableSlots} user slot(s) available`,
@@ -361,18 +379,23 @@ export default function InviteMembersModal({ opened, onClose, onSuccess }: Invit
                         : t("workspace.people.license.noSlotsAvailable", "No user slots available")}
                     </Text>
                   </Group>
-                  {licenseInfo.availableSlots === 0 && (
+                  {!isHomelabEdition && licenseInfo.availableSlots === 0 && (
                     <Button size="xs" variant="light" onClick={handleGoToPlan}>
                       {t("workspace.people.actions.upgrade", "Upgrade")}
                     </Button>
                   )}
                 </Group>
                 <Text size="xs" c="dimmed">
-                  {t("workspace.people.license.currentUsage", {
-                    current: licenseInfo.totalUsers,
-                    max: licenseInfo.maxAllowedUsers,
-                    defaultValue: `Currently using ${licenseInfo.totalUsers} of ${licenseInfo.maxAllowedUsers} user licenses`,
-                  })}
+                  {isHomelabEdition
+                    ? t("workspace.people.license.currentUsageHomelab", {
+                        current: licenseInfo.totalUsers,
+                        defaultValue: `Currently using ${licenseInfo.totalUsers} user account(s)`,
+                      })
+                    : t("workspace.people.license.currentUsage", {
+                        current: licenseInfo.totalUsers,
+                        max: licenseInfo.maxAllowedUsers,
+                        defaultValue: `Currently using ${licenseInfo.totalUsers} of ${licenseInfo.maxAllowedUsers} user licenses`,
+                      })}
                 </Text>
               </Stack>
             </Paper>

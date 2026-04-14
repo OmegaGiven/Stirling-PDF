@@ -45,7 +45,7 @@ export function SlideButtons({ slideDefinition, licenseNotice, flowState, onActi
       button.action === "see-plans" &&
       licenseNotice.isOverLimit
     ) {
-      return t("onboarding.serverLicense.upgrade", "Upgrade now →");
+      return t("onboarding.serverLicense.continue", "Continue →");
     }
 
     // Translate the label (it's a translation key)

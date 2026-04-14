@@ -12,6 +12,12 @@ interface LicenseContextValue {
 }
 
 const LicenseContext = createContext<LicenseContextValue | undefined>(undefined);
+const HOMELAB_LICENSE_INFO: LicenseInfo = {
+  licenseType: "ENTERPRISE",
+  enabled: true,
+  maxUsers: 0,
+  hasKey: false,
+};
 
 interface LicenseProviderProps {
   children: ReactNode;
@@ -48,6 +54,13 @@ export const LicenseProvider: React.FC<LicenseProviderProps> = ({ children }) =>
         setLoading(false);
         return;
       }
+    }
+
+    if (currentConfig.homelabEdition) {
+      setLicenseInfo(HOMELAB_LICENSE_INFO);
+      setLoading(false);
+      setError(null);
+      return;
     }
 
     // Only fetch license info if user is an admin

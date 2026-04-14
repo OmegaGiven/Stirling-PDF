@@ -8,38 +8,33 @@ interface ServerLicenseSlideProps {
   licenseNotice?: LicenseNotice;
 }
 
-const DEFAULT_FREE_TIER_LIMIT = 5;
-
 export default function ServerLicenseSlide({ licenseNotice }: ServerLicenseSlideProps = {}): SlideConfig {
-  const freeTierLimit = licenseNotice?.freeTierLimit ?? DEFAULT_FREE_TIER_LIMIT;
   const totalUsers = licenseNotice?.totalUsers ?? null;
   const isOverLimit = licenseNotice?.isOverLimit ?? false;
   const formattedTotalUsers = totalUsers != null ? totalUsers.toLocaleString() : null;
-  const overLimitUserCopy = formattedTotalUsers ?? `more than ${freeTierLimit}`;
   const title = isOverLimit
-    ? i18n.t("onboarding.serverLicense.overLimitTitle", "Server License Needed")
-    : i18n.t("onboarding.serverLicense.freeTitle", "Server License");
+    ? i18n.t("onboarding.serverLicense.overLimitTitle", "Homelab Edition Ready")
+    : i18n.t("onboarding.serverLicense.freeTitle", "Homelab Edition");
   const key = isOverLimit ? "server-license-over-limit" : "server-license";
 
   const overLimitBody = (
     <Trans
       i18nKey="onboarding.serverLicense.overLimitBody"
-      values={{ freeTierLimit, overLimitUserCopy }}
+      values={{ totalUsers: formattedTotalUsers }}
       components={{
         strong: <strong />,
       }}
-      defaults="Our licensing permits up to <strong>{{freeTierLimit}}</strong> users for free per server. You have <strong>{{overLimitUserCopy}}</strong> Stirling users. To continue uninterrupted, upgrade to the Stirling Server plan - <strong>unlimited seats</strong>, PDF text editing, and full admin control for $99/server/mo."
+      defaults="This server is running the <strong>homelab edition</strong>. Your current workspace with <strong>{{totalUsers}}</strong> users keeps full access to SSO, PDF text editing, and advanced admin features without seat limits."
     />
   );
 
   const freeBody = (
     <Trans
       i18nKey="onboarding.serverLicense.freeBody"
-      values={{ freeTierLimit }}
       components={{
         strong: <strong />,
       }}
-      defaults="Our <strong>Open-Core</strong> licensing permits up to <strong>{{freeTierLimit}}</strong> users for free per server. To scale uninterrupted, we recommend the Stirling Server plan - <strong>unlimited seats</strong> and <strong>SSO support</strong> for $99/server/mo."
+      defaults="This server is running the <strong>homelab edition</strong> with the full feature set enabled, including <strong>unlimited users</strong>, <strong>SSO</strong>, and <strong>PDF text editing</strong>."
     />
   );
 

@@ -159,7 +159,7 @@ const GeneralSection: React.FC<GeneralSectionProps> = ({
             <Text size="xs" c="dimmed" fs="italic">
               {t(
                 "settings.general.enableFeatures.benefit",
-                "Enables user roles, team collaboration, admin controls, and enterprise features.",
+                "Enables user roles, team collaboration, admin controls, and advanced self-hosted features.",
               )}
             </Text>
             <Anchor

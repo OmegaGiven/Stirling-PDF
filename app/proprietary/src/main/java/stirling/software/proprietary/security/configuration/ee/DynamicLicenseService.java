@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
 
+import stirling.software.common.model.ApplicationProperties;
 import stirling.software.common.service.LicenseServiceInterface;
 import stirling.software.proprietary.security.configuration.ee.KeygenLicenseVerifier.License;
 
@@ -22,6 +23,7 @@ import stirling.software.proprietary.security.configuration.ee.KeygenLicenseVeri
 @RequiredArgsConstructor
 public class DynamicLicenseService implements LicenseServiceInterface {
 
+    private final ApplicationProperties applicationProperties;
     private final LicenseKeyChecker licenseKeyChecker;
 
     /**
@@ -30,6 +32,9 @@ public class DynamicLicenseService implements LicenseServiceInterface {
      * @return Current license: NORMAL, SERVER, or ENTERPRISE
      */
     public License getCurrentLicense() {
+        if (applicationProperties.getSystem().isHomelabEdition()) {
+            return License.ENTERPRISE;
+        }
         return licenseKeyChecker.getPremiumLicenseEnabledResult();
     }
 

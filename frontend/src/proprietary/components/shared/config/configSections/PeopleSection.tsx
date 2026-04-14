@@ -64,7 +64,12 @@ export default function PeopleSection() {
     premiumEnabled: boolean;
     totalUsers: number;
   } | null>(null);
-  const hasNoSlots = licenseInfo ? licenseInfo.availableSlots === 0 : false;
+  const isUnlimitedUsers =
+    !!licenseInfo &&
+    (config?.homelabEdition === true ||
+      licenseInfo.maxAllowedUsers >= 2147483647 ||
+      licenseInfo.availableSlots >= Number.MAX_SAFE_INTEGER);
+  const hasNoSlots = licenseInfo ? !isUnlimitedUsers && licenseInfo.availableSlots === 0 : false;
   const handleAddMembersClick = () => {
     if (!loginEnabled) {
       return;
@@ -397,7 +402,7 @@ export default function PeopleSection() {
               /{" "}
             </Text>
             <Text component="span" fw={600} c="inherit">
-              {licenseInfo.maxAllowedUsers}
+              {isUnlimitedUsers ? t("workspace.people.license.unlimited", "Unlimited") : licenseInfo.maxAllowedUsers}
             </Text>
             <Text component="span" c="dimmed">
               {" "}
@@ -405,7 +410,7 @@ export default function PeopleSection() {
             </Text>
           </Text>
 
-          {licenseInfo.availableSlots === 0 && (
+          {!isUnlimitedUsers && licenseInfo.availableSlots === 0 && (
             <Group gap="xs" wrap="nowrap" align="center">
               <Badge color="red" variant="light" size="sm">
                 {t("workspace.people.license.noSlotsAvailable", "No slots available")}
@@ -416,7 +421,7 @@ export default function PeopleSection() {
             </Group>
           )}
 
-          {licenseInfo.grandfatheredUserCount > 0 && (
+          {!isUnlimitedUsers && licenseInfo.grandfatheredUserCount > 0 && (
             <Text size="sm" c="dimmed" span>
               •
               <Text component="span" ml={4}>
@@ -433,14 +438,14 @@ export default function PeopleSection() {
             </Badge>
           )}
 
-          {licenseInfo.premiumEnabled && licenseInfo.licenseMaxUsers > 0 && (
+          {!isUnlimitedUsers && licenseInfo.premiumEnabled && licenseInfo.licenseMaxUsers > 0 && (
             <Badge color="blue" variant="light" size="sm">
               +{licenseInfo.licenseMaxUsers} {t("workspace.people.license.fromLicense", "from license")}
             </Badge>
           )}
 
           {/* Enterprise Seat Management Button */}
-          {globalLicenseInfo?.licenseType === "ENTERPRISE" && (
+          {!config?.homelabEdition && globalLicenseInfo?.licenseType === "ENTERPRISE" && (
             <>
               <Text size="sm" c="dimmed" span>
                 •
@@ -462,14 +467,14 @@ export default function PeopleSection() {
         />
         <Tooltip
           label={addMemberTooltip || undefined}
-          disabled={loginEnabled && (!licenseInfo || licenseInfo.availableSlots > 0)}
+          disabled={loginEnabled && (!licenseInfo || isUnlimitedUsers || licenseInfo.availableSlots > 0)}
           position="bottom"
           withArrow
         >
           <Button
             leftSection={<LocalIcon icon="person-add" width="1rem" height="1rem" />}
             onClick={handleAddMembersClick}
-            disabled={!loginEnabled || (licenseInfo ? licenseInfo.availableSlots === 0 : false)}
+            disabled={!loginEnabled || (licenseInfo ? !isUnlimitedUsers && licenseInfo.availableSlots === 0 : false)}
           >
             {t("workspace.people.addMembers")}
           </Button>

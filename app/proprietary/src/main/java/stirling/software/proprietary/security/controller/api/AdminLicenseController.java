@@ -44,6 +44,9 @@ import stirling.software.proprietary.security.configuration.ee.LicenseKeyChecker
 @Tag(name = "Admin License Management", description = "Admin-only License Management APIs")
 public class AdminLicenseController {
 
+    private static final String HOMELAB_LICENSE_MANAGEMENT_DISABLED =
+            "License management is disabled in homelab edition.";
+
     @Autowired(required = false)
     private LicenseKeyChecker licenseKeyChecker;
 
@@ -65,6 +68,11 @@ public class AdminLicenseController {
                     "Returns the unique installation ID (MAC-based fingerprint) for this"
                             + " self-hosted instance")
     public ResponseEntity<Map<String, String>> getInstallationId() {
+        if (isHomelabEdition()) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("error", HOMELAB_LICENSE_MANAGEMENT_DISABLED));
+        }
+
         try {
             String installationId = GeneralUtils.generateMachineFingerprint();
             log.info("Admin requested installation ID: {}", installationId);
@@ -91,6 +99,10 @@ public class AdminLicenseController {
                             + " license type.")
     public ResponseEntity<Map<String, Object>> saveLicenseKey(
             @RequestBody Map<String, String> request) {
+        if (isHomelabEdition()) {
+            return homelabDisabledResponse();
+        }
+
         String licenseKey = request.get("licenseKey");
 
         // Reject null but allow empty string to clear license
@@ -166,6 +178,10 @@ public class AdminLicenseController {
                     "Re-validates the existing license key with Keygen and updates local settings."
                             + " Used after subscription upgrades.")
     public ResponseEntity<Map<String, Object>> resyncLicense() {
+        if (isHomelabEdition()) {
+            return homelabDisabledResponse();
+        }
+
         try {
             if (licenseKeyChecker == null) {
                 return ResponseEntity.internalServerError()
@@ -227,8 +243,11 @@ public class AdminLicenseController {
     public ResponseEntity<Map<String, Object>> getLicenseInfo() {
         try {
             Map<String, Object> response = new HashMap<>();
+            boolean homelabEdition = applicationProperties.getSystem().isHomelabEdition();
 
-            if (licenseKeyChecker != null) {
+            if (homelabEdition) {
+                response.put("licenseType", License.ENTERPRISE.name());
+            } else if (licenseKeyChecker != null) {
                 License license = licenseKeyChecker.getPremiumLicenseEnabledResult();
                 response.put("licenseType", license.name());
             } else {
@@ -236,12 +255,16 @@ public class AdminLicenseController {
             }
 
             ApplicationProperties.Premium premium = applicationProperties.getPremium();
-            response.put("enabled", premium.isEnabled());
-            response.put("maxUsers", premium.getMaxUsers());
-            response.put("hasKey", premium.getKey() != null && !premium.getKey().trim().isEmpty());
+            response.put("enabled", homelabEdition || premium.isEnabled());
+            response.put("maxUsers", homelabEdition ? 0 : premium.getMaxUsers());
+            response.put(
+                    "hasKey",
+                    !homelabEdition
+                            && premium.getKey() != null
+                            && !premium.getKey().trim().isEmpty());
 
             // Include license key for upgrades (admin-only endpoint)
-            if (premium.getKey() != null && !premium.getKey().trim().isEmpty()) {
+            if (!homelabEdition && premium.getKey() != null && !premium.getKey().trim().isEmpty()) {
                 response.put("licenseKey", premium.getKey());
             }
 
@@ -268,6 +291,9 @@ public class AdminLicenseController {
                             + " Validates the file format and activates the license.")
     public ResponseEntity<Map<String, Object>> uploadLicenseFile(
             @RequestParam("file") MultipartFile file) {
+        if (isHomelabEdition()) {
+            return homelabDisabledResponse();
+        }
 
         // Validate file exists
         if (file == null || file.isEmpty()) {
@@ -418,5 +444,19 @@ public class AdminLicenseController {
         }
         String lower = filename.toLowerCase();
         return lower.endsWith(".lic") || lower.endsWith(".cert");
+    }
+
+    private boolean isHomelabEdition() {
+        return applicationProperties.getSystem().isHomelabEdition();
+    }
+
+    private ResponseEntity<Map<String, Object>> homelabDisabledResponse() {
+        return ResponseEntity.badRequest()
+                .body(
+                        Map.of(
+                                "success",
+                                false,
+                                "error",
+                                HOMELAB_LICENSE_MANAGEMENT_DISABLED));
     }
 }

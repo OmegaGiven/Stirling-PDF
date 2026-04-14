@@ -7,6 +7,7 @@ import { LicenseInfo } from "@app/services/licenseService";
 import licenseService from "@app/services/licenseService";
 import { useLicense } from "@app/contexts/LicenseContext";
 import { useLoginRequired } from "@app/hooks/useLoginRequired";
+import { useAppConfig } from "@app/contexts/AppConfigContext";
 
 interface LicenseKeySectionProps {
   currentLicenseInfo?: LicenseInfo;
@@ -14,6 +15,7 @@ interface LicenseKeySectionProps {
 
 const LicenseKeySection: React.FC<LicenseKeySectionProps> = ({ currentLicenseInfo }) => {
   const { t } = useTranslation();
+  const { config } = useAppConfig();
   const { refetchLicense } = useLicense();
   const { loginEnabled, validateLoginEnabled } = useLoginRequired();
   const [showLicenseKey, setShowLicenseKey] = useState(false);
@@ -21,6 +23,10 @@ const LicenseKeySection: React.FC<LicenseKeySectionProps> = ({ currentLicenseInf
   const [savingLicense, setSavingLicense] = useState(false);
   const [inputMethod, setInputMethod] = useState<"text" | "file">("text");
   const [licenseFile, setLicenseFile] = useState<File | null>(null);
+
+  if (config?.homelabEdition) {
+    return null;
+  }
 
   const handleSaveLicense = async () => {
     // Block save if login is disabled

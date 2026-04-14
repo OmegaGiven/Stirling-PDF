@@ -34,7 +34,7 @@ export function createAdminStepsConfig({ t, actions }: CreateAdminStepsConfigArg
       selector: '[data-tour="config-button"]',
       content: t(
         "adminOnboarding.welcome",
-        "Welcome to the <strong>Admin Tour</strong>! Let's explore the powerful enterprise features and settings available to system administrators.",
+        "Welcome to the <strong>Admin Tour</strong>! Let's explore the advanced administration features and settings available to system administrators.",
       ),
       position: "right",
       padding: 10,
@@ -184,7 +184,7 @@ export function createAdminStepsConfig({ t, actions }: CreateAdminStepsConfigArg
       selector: '[data-tour="help-button"]',
       content: t(
         "adminOnboarding.wrapUp",
-        "That's the admin tour! You've seen the enterprise features that make Stirling PDF a powerful, customisable solution for organisations. Access this tour anytime from the <strong>Help</strong> menu.",
+        "That's the admin tour. You've seen the administration features that make Stirling PDF a powerful, customisable solution for organisations. Access this tour anytime from the <strong>Help</strong> menu.",
       ),
       position: "right",
       padding: 10,

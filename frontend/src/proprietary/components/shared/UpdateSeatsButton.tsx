@@ -2,6 +2,7 @@ import React from "react";
 import { Button, ButtonProps } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 import { useUpdateSeats } from "@app/contexts/UpdateSeatsContext";
+import { useAppConfig } from "@app/contexts/AppConfigContext";
 
 interface UpdateSeatsButtonProps extends Omit<ButtonProps, "onClick" | "loading"> {
   onSuccess?: () => void;
@@ -10,7 +11,12 @@ interface UpdateSeatsButtonProps extends Omit<ButtonProps, "onClick" | "loading"
 
 export const UpdateSeatsButton: React.FC<UpdateSeatsButtonProps> = ({ onSuccess, onError, ...buttonProps }) => {
   const { t } = useTranslation();
+  const { config } = useAppConfig();
   const { openUpdateSeats, isLoading } = useUpdateSeats();
+
+  if (config?.homelabEdition) {
+    return null;
+  }
 
   const handleClick = async () => {
     await openUpdateSeats({

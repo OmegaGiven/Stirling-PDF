@@ -23,6 +23,7 @@ import AdminStorageSharingSection from "@app/components/shared/config/configSect
 import ApiKeys from "@app/components/shared/config/configSections/ApiKeys";
 import AccountSection from "@app/components/shared/config/configSections/AccountSection";
 import GeneralSection from "@app/components/shared/config/configSections/GeneralSection";
+import { useAppConfig } from "@app/contexts/AppConfigContext";
 
 /**
  * Hook version of proprietary config nav sections with proper i18n support
@@ -33,6 +34,8 @@ export const useConfigNavSections = (
   loginEnabled: boolean = false,
 ): ConfigNavSection[] => {
   const { t } = useTranslation();
+  const { config } = useAppConfig();
+  const homelabEdition = config?.homelabEdition === true;
 
   // Get the core sections (just Preferences)
   const sections = useCoreConfigNavSections(isAdmin, runningEE, loginEnabled);
@@ -165,16 +168,22 @@ export const useConfigNavSections = (
 
     // Licensing & Analytics
     sections.push({
-      title: t("settings.licensingAnalytics.title", "Licensing & Analytics"),
+      title: homelabEdition
+        ? t("settings.analytics.title", "Analytics")
+        : t("settings.licensingAnalytics.title", "Licensing & Analytics"),
       items: [
-        {
-          key: "adminPlan",
-          label: t("settings.licensingAnalytics.plan", "Plan"),
-          icon: "star-rounded",
-          component: <AdminPlanSection />,
-          disabled: requiresLogin,
-          disabledTooltip: requiresLogin ? enableLoginTooltip : undefined,
-        },
+        ...(!homelabEdition
+          ? [
+              {
+                key: "adminPlan",
+                label: t("settings.licensingAnalytics.plan", "Plan"),
+                icon: "star-rounded",
+                component: <AdminPlanSection />,
+                disabled: requiresLogin,
+                disabledTooltip: requiresLogin ? enableLoginTooltip : undefined,
+              },
+            ]
+          : []),
         {
           key: "adminAudit",
           label: t("settings.licensingAnalytics.audit", "Audit"),

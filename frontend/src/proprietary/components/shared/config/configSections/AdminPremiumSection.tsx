@@ -11,6 +11,7 @@ import PendingBadge from "@app/components/shared/config/PendingBadge";
 import { SettingsStickyFooter } from "@app/components/shared/config/SettingsStickyFooter";
 import { useLoginRequired } from "@app/hooks/useLoginRequired";
 import LoginRequiredBanner from "@app/components/shared/config/LoginRequiredBanner";
+import { useAppConfig } from "@app/contexts/AppConfigContext";
 
 interface PremiumSettingsData {
   key?: string;
@@ -19,6 +20,7 @@ interface PremiumSettingsData {
 
 export default function AdminPremiumSection() {
   const { t } = useTranslation();
+  const { config } = useAppConfig();
   const { loginEnabled, validateLoginEnabled, getDisabledStyles } = useLoginRequired();
   const { restartModalOpened, showRestartModal, closeRestartModal, restartServer } = useRestartServer();
 
@@ -63,6 +65,27 @@ export default function AdminPremiumSection() {
       <Stack align="center" justify="center" h={200}>
         <Loader size="lg" />
       </Stack>
+    );
+  }
+
+  if (config?.homelabEdition) {
+    return (
+      <div className="settings-section-container">
+        <Stack gap="lg" className="settings-section-content">
+          <LoginRequiredBanner show={!loginEnabled} />
+          <div>
+            <Text fw={600} size="lg">
+              {t("admin.settings.premium.title", "Premium & Enterprise")}
+            </Text>
+            <Text size="sm" c="dimmed">
+              {t(
+                "admin.settings.premium.homelabDescription",
+                "Homelab edition includes the full self-hosted feature set without license key management.",
+              )}
+            </Text>
+          </div>
+        </Stack>
+      </div>
     );
   }
 

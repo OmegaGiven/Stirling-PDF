@@ -8,6 +8,7 @@ import { pollLicenseKeyWithBackoff, activateLicenseKey, resyncExistingLicense } 
 import { useLicense } from "@app/contexts/LicenseContext";
 import { isSupabaseConfigured } from "@app/services/supabaseClient";
 import { getPreferredCurrency } from "@app/utils/currencyDetection";
+import { useAppConfig } from "@app/contexts/AppConfigContext";
 
 export interface CheckoutOptions {
   minimumSeats?: number; // Override calculated seats for enterprise
@@ -32,6 +33,7 @@ interface CheckoutProviderProps {
 
 export const CheckoutProvider: React.FC<CheckoutProviderProps> = ({ children, defaultCurrency }) => {
   const { t, i18n } = useTranslation();
+  const { config } = useAppConfig();
   const { refetchLicense } = useLicense();
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -80,6 +82,10 @@ export const CheckoutProvider: React.FC<CheckoutProviderProps> = ({ children, de
 
   // Handle return from hosted Stripe checkout
   useEffect(() => {
+    if (config?.homelabEdition) {
+      return;
+    }
+
     const handleCheckoutReturn = async () => {
       const urlParams = new URLSearchParams(window.location.search);
       const paymentStatus = urlParams.get("payment_status");
@@ -232,10 +238,16 @@ export const CheckoutProvider: React.FC<CheckoutProviderProps> = ({ children, de
     };
 
     handleCheckoutReturn();
-  }, [t, refetchPlans, refetchLicense, plans, fetchPlansIfNeeded, plansLoaded, currentCurrency]);
+  }, [config?.homelabEdition, t, refetchPlans, refetchLicense, plans, fetchPlansIfNeeded, plansLoaded, currentCurrency]);
 
   const openCheckout = useCallback(
     async (tier: "server" | "enterprise", options: CheckoutOptions = {}) => {
+      if (config?.homelabEdition) {
+        const errorMessage = "Checkout is disabled in homelab edition.";
+        options.onError?.(errorMessage);
+        return;
+      }
+
       try {
         setIsLoading(true);
 
@@ -311,7 +323,7 @@ export const CheckoutProvider: React.FC<CheckoutProviderProps> = ({ children, de
         setIsLoading(false);
       }
     },
-    [currentCurrency, plans, plansLoaded, fetchPlansIfNeeded],
+    [config?.homelabEdition, currentCurrency, plans, plansLoaded, fetchPlansIfNeeded],
   );
 
   const closeCheckout = useCallback(() => {
@@ -321,9 +333,11 @@ export const CheckoutProvider: React.FC<CheckoutProviderProps> = ({ children, de
     setHostedCheckoutSuccess(null);
 
     // Refetch plans and license after modal closes to update subscription display
-    refetchPlans();
-    refetchLicense();
-  }, [refetchPlans, refetchLicense]);
+    if (!config?.homelabEdition) {
+      refetchPlans();
+      refetchLicense();
+    }
+  }, [config?.homelabEdition, refetchPlans, refetchLicense]);
 
   const handlePaymentSuccess = useCallback(
     (sessionId: string) => {
@@ -362,7 +376,7 @@ export const CheckoutProvider: React.FC<CheckoutProviderProps> = ({ children, de
       {children}
 
       {/* Global Checkout Modal */}
-      {selectedPlanGroup && (
+      {!config?.homelabEdition && selectedPlanGroup && (
         <StripeCheckout
           opened={isOpen}
           onClose={closeCheckout}

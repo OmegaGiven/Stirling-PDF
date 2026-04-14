@@ -238,19 +238,19 @@ public class AppConfig {
     @Bean(name = "runningProOrHigher")
     @Profile("default")
     public boolean runningProOrHigher() {
-        return false;
+        return applicationProperties.getSystem().isHomelabEdition();
     }
 
     @Bean(name = "runningEE")
     @Profile("default")
     public boolean runningEnterprise() {
-        return false;
+        return applicationProperties.getSystem().isHomelabEdition();
     }
 
     @Bean(name = "license")
     @Profile("default")
     public String licenseType() {
-        return "NORMAL";
+        return applicationProperties.getSystem().isHomelabEdition() ? "ENTERPRISE" : "NORMAL";
     }
 
     @Bean(name = "scarfEnabled")

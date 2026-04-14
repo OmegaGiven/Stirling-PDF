@@ -156,7 +156,9 @@ public class UserLicenseSettingsService {
         UserLicenseSettings settings = getOrCreateSettings();
 
         int licenseMaxUsers = 0;
-        if (hasPaidLicense()) {
+        if (isHomelabEdition()) {
+            licenseMaxUsers = 0;
+        } else if (hasPaidLicense()) {
             licenseMaxUsers = applicationProperties.getPremium().getMaxUsers();
         }
 
@@ -306,6 +308,9 @@ public class UserLicenseSettingsService {
      * @return Maximum number of users allowed (Integer.MAX_VALUE for unlimited)
      */
     public int calculateMaxAllowedUsers() {
+        if (isHomelabEdition()) {
+            return Integer.MAX_VALUE;
+        }
         validateSettingsIntegrity();
         UserLicenseSettings settings = getOrCreateSettings();
 
@@ -352,6 +357,9 @@ public class UserLicenseSettingsService {
      * @return true if the user can use OAuth/SAML
      */
     public boolean isOAuthEligible(User user) {
+        if (isHomelabEdition()) {
+            return true;
+        }
         String username = (user != null) ? user.getUsername() : "<new user>";
         log.info("OAuth eligibility check for user: {}", username);
 
@@ -387,6 +395,9 @@ public class UserLicenseSettingsService {
      * @return true if the user can use SAML
      */
     public boolean isSamlEligible(User user) {
+        if (isHomelabEdition()) {
+            return true;
+        }
         String username = (user != null) ? user.getUsername() : "<new user>";
         log.info("SAML2 eligibility check for user: {}", username);
 
@@ -419,6 +430,9 @@ public class UserLicenseSettingsService {
      * @return true if the addition would exceed the limit
      */
     public boolean wouldExceedLimit(int newUsersCount) {
+        if (isHomelabEdition()) {
+            return false;
+        }
         long currentUserCount = userService.getTotalUsersCount();
         int maxAllowed = calculateMaxAllowedUsers();
         return (currentUserCount + newUsersCount) > maxAllowed;
@@ -430,6 +444,9 @@ public class UserLicenseSettingsService {
      * @return Number of users that can still be added
      */
     public long getAvailableUserSlots() {
+        if (isHomelabEdition()) {
+            return Long.MAX_VALUE;
+        }
         long currentUserCount = userService.getTotalUsersCount();
         int maxAllowed = calculateMaxAllowedUsers();
         return Math.max(0, maxAllowed - currentUserCount);
@@ -547,6 +564,9 @@ public class UserLicenseSettingsService {
     }
 
     private boolean hasPaidLicense() {
+        if (isHomelabEdition()) {
+            return true;
+        }
         LicenseKeyChecker checker = licenseKeyChecker.getIfAvailable();
         if (checker == null) {
             return false;
@@ -566,6 +586,9 @@ public class UserLicenseSettingsService {
      * @return true if ENTERPRISE license is active
      */
     private boolean hasEnterpriseLicense() {
+        if (isHomelabEdition()) {
+            return true;
+        }
         LicenseKeyChecker checker = licenseKeyChecker.getIfAvailable();
         if (checker == null) {
             return false;
@@ -584,5 +607,9 @@ public class UserLicenseSettingsService {
         }
 
         return license == License.ENTERPRISE;
+    }
+
+    private boolean isHomelabEdition() {
+        return applicationProperties.getSystem().isHomelabEdition();
     }
 }

@@ -230,7 +230,7 @@ public class SecurityConfiguration {
         http.securityMatcher("/saml2/**", "/login/saml2/**");
 
         SessionCreationPolicy sessionPolicy =
-                (securityProperties.isSaml2Active() && runningProOrHigher)
+                (isSamlAvailable() && runningProOrHigher)
                         ? SessionCreationPolicy.IF_REQUIRED
                         : SessionCreationPolicy.STATELESS;
 
@@ -420,7 +420,7 @@ public class SecurityConfiguration {
                         });
             }
             // Handle SAML
-            if (securityProperties.isSaml2Active() && runningProOrHigher) {
+            if (isSamlAvailable()) {
                 OpenSaml5AuthenticationProvider authenticationProvider =
                         new OpenSaml5AuthenticationProvider();
                 authenticationProvider.setResponseAuthenticationConverter(
@@ -458,6 +458,11 @@ public class SecurityConfiguration {
             http.authorizeHttpRequests(authz -> authz.anyRequest().permitAll());
         }
         return http.build();
+    }
+
+    private boolean isSamlAvailable() {
+        return securityProperties.isSaml2Active()
+                && (applicationProperties.getSystem().isHomelabEdition() || runningProOrHigher);
     }
 
     public DaoAuthenticationProvider daoAuthenticationProvider() {

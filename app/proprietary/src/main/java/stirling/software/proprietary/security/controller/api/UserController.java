@@ -500,7 +500,7 @@ public class UserController {
                     .body(Map.of("error", "At least one email address is required"));
         }
 
-        // Check license limits
+        // Check configured user limits
         if (licenseSettingsService.wouldExceedLimit(emailArray.length)) {
             long availableSlots = licenseSettingsService.getAvailableUserSlots();
             int maxAllowed = licenseSettingsService.calculateMaxAllowedUsers();
@@ -508,7 +508,7 @@ public class UserController {
                     .body(
                             Map.of(
                                     "error",
-                                    "Not enough user slots available. Allowed: "
+                                    "Not enough user capacity available. Allowed: "
                                             + maxAllowed
                                             + ", Available: "
                                             + availableSlots

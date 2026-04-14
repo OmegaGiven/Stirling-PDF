@@ -109,23 +109,23 @@ public class InviteLinkController {
                 }
             }
 
-            // Check license limits
-            if (applicationProperties.getPremium().isEnabled()) {
+            // Enforce user limits only for non-homelab editions.
+            if (!applicationProperties.getSystem().isHomelabEdition()) {
                 long currentUserCount = userService.getTotalUsersCount();
                 long activeInvites = inviteTokenRepository.countActiveInvites(LocalDateTime.now());
                 int maxUsers = userLicenseSettingsService.calculateMaxAllowedUsers();
 
-                if (currentUserCount + activeInvites >= maxUsers) {
+                if (maxUsers != Integer.MAX_VALUE && currentUserCount + activeInvites >= maxUsers) {
                     return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                             .body(
                                     Map.of(
                                             "error",
-                                            "License limit reached ("
+                                            "User limit reached ("
                                                     + (currentUserCount + activeInvites)
                                                     + "/"
                                                     + maxUsers
-                                                    + " users). Contact your administrator to"
-                                                    + " upgrade your license."));
+                                                    + " users). Remove pending invites or increase"
+                                                    + " the configured user allowance."));
                 }
             }
 

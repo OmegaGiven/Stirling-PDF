@@ -119,6 +119,10 @@ public class ProprietaryUIDataController {
         return "http://localhost:8080";
     }
 
+    private boolean isHomelabEdition() {
+        return applicationProperties.getSystem().isHomelabEdition();
+    }
+
     @GetMapping("/audit-dashboard")
     @PreAuthorize("hasRole('ADMIN')")
     @EnterpriseEndpoint
@@ -222,7 +226,8 @@ public class ProprietaryUIDataController {
 
         SAML2 saml2 = securityProps.getSaml2();
         // Only add SAML2 providers if loginMethod allows it
-        if (securityProps.isSaml2Active() && applicationProperties.getPremium().isEnabled()) {
+        if (securityProps.isSaml2Active()
+                && (isHomelabEdition() || applicationProperties.getPremium().isEnabled())) {
             String samlIdp = saml2.getProvider();
             String saml2AuthenticationPath = "/saml2/authenticate/" + saml2.getRegistrationId();
 
@@ -365,9 +370,11 @@ public class ProprietaryUIDataController {
         // Calculate license limits
         int maxAllowedUsers = licenseSettingsService.calculateMaxAllowedUsers();
         long availableSlots = licenseSettingsService.getAvailableUserSlots();
-        int grandfatheredCount = licenseSettingsService.getDisplayGrandfatheredCount();
-        int licenseMaxUsers = licenseSettingsService.getSettings().getLicenseMaxUsers();
-        boolean premiumEnabled = applicationProperties.getPremium().isEnabled();
+        int grandfatheredCount =
+                isHomelabEdition() ? 0 : licenseSettingsService.getDisplayGrandfatheredCount();
+        int licenseMaxUsers =
+                isHomelabEdition() ? 0 : licenseSettingsService.getSettings().getLicenseMaxUsers();
+        boolean premiumEnabled = isHomelabEdition() || applicationProperties.getPremium().isEnabled();
 
         // Convert User entities to AdminUserSummary DTOs to exclude sensitive fields
         List<AdminUserSummary> userSummaries =
@@ -383,7 +390,7 @@ public class ProprietaryUIDataController {
         data.setActiveUsers(activeUsers);
         data.setDisabledUsers(disabledUsers);
         data.setTeams(allTeams);
-        data.setMaxPaidUsers(applicationProperties.getPremium().getMaxUsers());
+        data.setMaxPaidUsers(isHomelabEdition() ? 0 : applicationProperties.getPremium().getMaxUsers());
         data.setMaxAllowedUsers(maxAllowedUsers);
         data.setAvailableSlots(availableSlots);
         data.setGrandfatheredUserCount(grandfatheredCount);

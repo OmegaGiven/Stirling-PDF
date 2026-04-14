@@ -12,6 +12,7 @@ import { SettingsStickyFooter } from "@app/components/shared/config/SettingsStic
 import apiClient from "@app/services/apiClient";
 import { useLoginRequired } from "@app/hooks/useLoginRequired";
 import LoginRequiredBanner from "@app/components/shared/config/LoginRequiredBanner";
+import { useAppConfig } from "@app/contexts/AppConfigContext";
 
 interface FeaturesSettingsData {
   serverCertificate?: {
@@ -25,6 +26,7 @@ interface FeaturesSettingsData {
 export default function AdminFeaturesSection() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { config } = useAppConfig();
   const { loginEnabled, validateLoginEnabled, getDisabledStyles } = useLoginRequired();
   const { restartModalOpened, showRestartModal, closeRestartModal, restartServer } = useRestartServer();
 
@@ -129,13 +131,17 @@ export default function AdminFeaturesSection() {
                 {t("admin.settings.features.serverCertificate.label", "Server Certificate")}
               </Text>
               <Badge
-                color="grape"
+                color={config?.homelabEdition ? "green" : "grape"}
                 size="sm"
-                style={{ cursor: "pointer" }}
-                onClick={() => navigate("/settings/adminPlan")}
-                title={t("admin.settings.badge.clickToUpgrade", "Click to view plan details")}
+                style={config?.homelabEdition ? undefined : { cursor: "pointer" }}
+                onClick={config?.homelabEdition ? undefined : () => navigate("/settings/adminPlan")}
+                title={
+                  config?.homelabEdition
+                    ? t("admin.settings.badge.included", "Included in homelab edition")
+                    : t("admin.settings.badge.clickToUpgrade", "Click to view plan details")
+                }
               >
-                PRO
+                {config?.homelabEdition ? t("admin.settings.badge.includedShort", "Included") : "PRO"}
               </Badge>
             </Group>
 

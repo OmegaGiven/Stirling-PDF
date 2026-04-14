@@ -590,6 +590,7 @@ public class ApplicationProperties {
     @Data
     public static class System {
         private String defaultLocale;
+        private boolean homelabEdition = true;
         private boolean googlevisibility;
         private boolean showUpdate;
         private boolean showUpdateOnlyAdmin;

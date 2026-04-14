@@ -5,6 +5,7 @@ import { usePlans } from "@app/hooks/usePlans";
 import licenseService, { PlanTierGroup, mapLicenseToTier } from "@app/services/licenseService";
 import { useCheckout } from "@app/contexts/CheckoutContext";
 import { useLicense } from "@app/contexts/LicenseContext";
+import { useAppConfig } from "@app/contexts/AppConfigContext";
 import AvailablePlansSection from "@app/components/shared/config/configSections/plan/AvailablePlansSection";
 import StaticPlanSection from "@app/components/shared/config/configSections/plan/StaticPlanSection";
 import LicenseKeySection from "@app/components/shared/config/configSections/plan/LicenseKeySection";
@@ -18,6 +19,7 @@ import { isSupabaseConfigured } from "@app/services/supabaseClient";
 
 const AdminPlanSection: React.FC = () => {
   const { t, i18n } = useTranslation();
+  const { config } = useAppConfig();
   const { loginEnabled, validateLoginEnabled } = useLoginRequired();
   const { openCheckout } = useCheckout();
   const { licenseInfo } = useLicense();
@@ -140,6 +142,17 @@ const AdminPlanSection: React.FC = () => {
       el.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   }, []);
+
+  if (config?.homelabEdition) {
+    return (
+      <Alert color="green" title={t("plan.homelab.title", "Homelab Edition Active")}>
+        {t(
+          "plan.homelab.description",
+          "This build includes the full homelab feature set with no license key or seat management required.",
+        )}
+      </Alert>
+    );
+  }
 
   // Show static version if Stripe is not configured or there's an error
   if (useStaticVersion) {

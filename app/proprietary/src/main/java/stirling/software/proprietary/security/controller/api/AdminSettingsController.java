@@ -325,6 +325,15 @@ public class AdminSettingsController {
                                                 + String.join(", ", VALID_SECTION_NAMES)));
             }
 
+            if (applicationProperties.getSystem().isHomelabEdition()
+                    && "premium".equalsIgnoreCase(sectionName)) {
+                return ResponseEntity.badRequest()
+                        .body(
+                                Map.of(
+                                        "error",
+                                        "Premium license settings are not used in homelab edition."));
+            }
+
             // Auto-enable premium features if license key is provided
             if ("premium".equalsIgnoreCase(sectionName) && sectionData.containsKey("key")) {
                 Object keyValue = sectionData.get("key");

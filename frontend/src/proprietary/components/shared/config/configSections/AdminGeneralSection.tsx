@@ -27,6 +27,7 @@ import { useLoginRequired } from "@app/hooks/useLoginRequired";
 import LoginRequiredBanner from "@app/components/shared/config/LoginRequiredBanner";
 import { usePreferences } from "@app/contexts/PreferencesContext";
 import { useUnsavedChanges } from "@app/contexts/UnsavedChangesContext";
+import { useAppConfig } from "@app/contexts/AppConfigContext";
 import { supportedLanguages, toUnderscoreFormat, toUnderscoreLanguages } from "@app/i18n";
 import { Z_INDEX_CONFIG_MODAL } from "@app/styles/zIndex";
 
@@ -72,6 +73,7 @@ export default function AdminGeneralSection() {
   const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
+  const { config } = useAppConfig();
   const { loginEnabled, validateLoginEnabled } = useLoginRequired();
   const { restartModalOpened, showRestartModal, closeRestartModal, restartServer } = useRestartServer();
   const { preferences, updatePreference } = usePreferences();
@@ -678,13 +680,17 @@ export default function AdminGeneralSection() {
                 {t("admin.settings.general.customMetadata.label", "Custom Metadata")}
               </Text>
               <Badge
-                color="grape"
+                color={config?.homelabEdition ? "green" : "grape"}
                 size="sm"
-                style={{ cursor: "pointer" }}
-                onClick={() => navigate("/settings/adminPlan")}
-                title={t("admin.settings.badge.clickToUpgrade", "Click to view plan details")}
+                style={config?.homelabEdition ? undefined : { cursor: "pointer" }}
+                onClick={config?.homelabEdition ? undefined : () => navigate("/settings/adminPlan")}
+                title={
+                  config?.homelabEdition
+                    ? t("admin.settings.badge.included", "Included in homelab edition")
+                    : t("admin.settings.badge.clickToUpgrade", "Click to view plan details")
+                }
               >
-                PRO
+                {config?.homelabEdition ? t("admin.settings.badge.includedShort", "Included") : "PRO"}
               </Badge>
             </Group>
 

@@ -263,9 +263,13 @@ public class ConfigController {
             configData.put(
                     "enableDesktopInstallSlide",
                     applicationProperties.getSystem().getEnableDesktopInstallSlide());
+            configData.put("homelabEdition", applicationProperties.getSystem().isHomelabEdition());
 
             // Premium/Enterprise settings
-            configData.put("premiumEnabled", applicationProperties.getPremium().isEnabled());
+            configData.put(
+                    "premiumEnabled",
+                    applicationProperties.getSystem().isHomelabEdition()
+                            || applicationProperties.getPremium().isEnabled());
 
             // Timestamp TSA settings — single source of truth for presets + admin URLs
             ApplicationProperties.Security.Timestamp tsConfig =

@@ -7,6 +7,7 @@ import { userManagementService } from "@app/services/userManagementService";
 import { alert } from "@app/components/toast";
 import { useOptionalLicense } from "@app/contexts/LicenseContext";
 import { resyncExistingLicense } from "@app/utils/licenseCheckoutUtils";
+import { useAppConfig } from "@app/contexts/AppConfigContext";
 
 export interface UpdateSeatsOptions {
   onSuccess?: () => void;
@@ -29,6 +30,7 @@ interface UpdateSeatsProviderProps {
 export const UpdateSeatsProvider: React.FC<UpdateSeatsProviderProps> = ({ children }) => {
   const { t } = useTranslation();
   const location = useLocation();
+  const { config } = useAppConfig();
   // Use optional hook - won't throw during setup wizard when license provider isn't needed
   const license = useOptionalLicense();
   const [isOpen, setIsOpen] = useState(false);
@@ -39,6 +41,10 @@ export const UpdateSeatsProvider: React.FC<UpdateSeatsProviderProps> = ({ childr
 
   // Handle return from Stripe billing portal
   useEffect(() => {
+    if (config?.homelabEdition) {
+      return;
+    }
+
     // CRITICAL FIX: Don't run billing check on auth routes to prevent race conditions
     // during SAML/OAuth callback. This check only matters after successful billing
     // portal redirects, which never happen on auth routes.
@@ -109,10 +115,16 @@ export const UpdateSeatsProvider: React.FC<UpdateSeatsProviderProps> = ({ childr
       console.error("[UpdateSeatsContext] Error in billing return handler:", error);
       // Don't throw - this is initialization, should not block rendering
     });
-  }, [t, location.pathname, license]);
+  }, [config?.homelabEdition, t, location.pathname, license]);
 
   const openUpdateSeats = useCallback(
     async (options: UpdateSeatsOptions = {}) => {
+      if (config?.homelabEdition) {
+        const errorMessage = "Seat management is disabled in homelab edition.";
+        options.onError?.(errorMessage);
+        return;
+      }
+
       try {
         setIsLoading(true);
 
@@ -151,7 +163,7 @@ export const UpdateSeatsProvider: React.FC<UpdateSeatsProviderProps> = ({ childr
         setIsLoading(false);
       }
     },
-    [t],
+    [config?.homelabEdition, t],
   );
 
   const closeUpdateSeats = useCallback(() => {
@@ -159,8 +171,10 @@ export const UpdateSeatsProvider: React.FC<UpdateSeatsProviderProps> = ({ childr
     setCurrentOptions({});
 
     // Refetch license after modal closes to update UI
-    license?.refetchLicense();
-  }, [license]);
+    if (!config?.homelabEdition) {
+      license?.refetchLicense();
+    }
+  }, [config?.homelabEdition, license]);
 
   const handleUpdateSeats = useCallback(
     async (newSeatCount: number): Promise<string> => {
@@ -210,15 +224,17 @@ export const UpdateSeatsProvider: React.FC<UpdateSeatsProviderProps> = ({ childr
       }}
     >
       {children}
-      <UpdateSeatsModal
-        opened={isOpen}
-        onClose={closeUpdateSeats}
-        currentSeats={currentSeats}
-        minimumSeats={minimumSeats}
-        _onSuccess={handleSuccess}
-        onError={handleError}
-        onUpdateSeats={handleUpdateSeats}
-      />
+      {!config?.homelabEdition && (
+        <UpdateSeatsModal
+          opened={isOpen}
+          onClose={closeUpdateSeats}
+          currentSeats={currentSeats}
+          minimumSeats={minimumSeats}
+          _onSuccess={handleSuccess}
+          onError={handleError}
+          onUpdateSeats={handleUpdateSeats}
+        />
+      )}
     </UpdateSeatsContext.Provider>
   );
 };

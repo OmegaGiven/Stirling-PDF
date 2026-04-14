@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 import lombok.extern.slf4j.Slf4j;
 
 import stirling.software.common.configuration.InstallationPathConfig;
+import stirling.software.common.model.ApplicationProperties;
 import stirling.software.common.service.ServerCertificateServiceInterface;
 import stirling.software.proprietary.security.configuration.ee.KeygenLicenseVerifier.License;
 import stirling.software.proprietary.security.configuration.ee.LicenseKeyChecker;
@@ -53,9 +54,12 @@ public class ServerCertificateService implements ServerCertificateServiceInterfa
     @Value("${system.serverCertificate.regenerateOnStartup:false}")
     private boolean regenerateOnStartup;
 
+    private final ApplicationProperties applicationProperties;
     private final LicenseKeyChecker licenseKeyChecker;
 
-    public ServerCertificateService(LicenseKeyChecker licenseKeyChecker) {
+    public ServerCertificateService(
+            ApplicationProperties applicationProperties, LicenseKeyChecker licenseKeyChecker) {
+        this.applicationProperties = applicationProperties;
         this.licenseKeyChecker = licenseKeyChecker;
     }
 
@@ -68,6 +72,9 @@ public class ServerCertificateService implements ServerCertificateServiceInterfa
     }
 
     private boolean hasProOrEnterpriseAccess() {
+        if (applicationProperties.getSystem().isHomelabEdition()) {
+            return true;
+        }
         License license = licenseKeyChecker.getPremiumLicenseEnabledResult();
         return license == License.SERVER || license == License.ENTERPRISE;
     }
